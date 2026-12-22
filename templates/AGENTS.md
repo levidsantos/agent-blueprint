@@ -10,7 +10,7 @@
 
 | If you will touch... | Read |
 |---|---|
-| <area> | `<folder>/README.md` |
+| <area> | `.agents/<folder>/README.md` |
 
 ## Stack (summary)
 

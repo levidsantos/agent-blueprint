@@ -40,16 +40,16 @@ Dependency mapping lives here: only when modules interact, and its result is rec
 
 ### Instruction Routing (init, extend)
 
-1. Create `.agents/AGENTS.md` from `templates/AGENTS.md`, listing **only docs that exist**. One row per task type.
+1. Create `AGENTS.md` **at the project root** (the router; most tools load it by themselves) from `templates/AGENTS.md`, listing **only docs that exist**, with paths under `.agents/`. One row per task type. If a root `AGENTS.md` already has content, split it by topic like a legacy doc (below) and keep only the router in it.
 2. Create each chosen domain folder with a `README.md` from `templates/doc.md`; fill `Related:` from the dependency map. Add `decisions/` (ADR template) and `product/open-questions.md` when relevant.
 3. Add the entry point for the user's agent tool (`references/integrations.md`).
 4. Seed docs with facts from the interview and the codebase. Mark anything unverified **to confirm** and list it in `open-questions.md`.
 
-If a large legacy doc exists, split it by topic, move the original out of `.agents/` (e.g. `docs/archive/`) with a "historical, not source of truth" banner, and never link to it from the router.
+If a large legacy doc exists, split it by topic, move the original out of the router and `.agents/` (e.g. `docs/archive/`) with a "historical, not source of truth" banner, and never link to it from the router.
 
 ### Documentation Validation (after any create or change; the whole of audit)
 
-Run `node <skill-dir>/scripts/check-docs.js .agents [--terms <terms>]` (terms = revised decisions, e.g. old and new names, to find duplicates). Fix errors, check the router table still matches the files, report what remains. In audit, also re-derive how modules interact from the code (the docs are what is being checked) and compare with the `Related:` lines; report missing or stale links. The lint only warns about one-way `Related:` links (A lists B, B does not list A); an absent `Related:` with no link at all it cannot see. Without Node, check by hand: sizes, `Read when:` header, links resolve, every doc reachable from `AGENTS.md`.
+Run `node <skill-dir>/scripts/check-docs.js .agents [--terms <terms>]` (it finds the router in `.agents/` or in the project root; terms = revised decisions, e.g. old and new names, to find duplicates). Fix errors, check the router table still matches the files, report what remains. In audit, also re-derive how modules interact from the code (the docs are what is being checked) and compare with the `Related:` lines; report missing or stale links. The lint only warns about one-way `Related:` links (A lists B, B does not list A); an absent `Related:` with no link at all it cannot see. Without Node, check by hand: sizes, `Read when:` header, links resolve, every doc reachable from `AGENTS.md`.
 
 End every init/extend with a hand-over: what was created, what is marked to confirm, what needs the user's decision.
 

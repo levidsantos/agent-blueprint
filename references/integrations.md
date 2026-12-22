@@ -2,14 +2,14 @@
 
 Read when: step "entry point" of init/extend, or when the user switches or adds an agent tool.
 
-The router (`.agents/AGENTS.md`) and the docs are plain Markdown and work with any agent. The only tool-specific part is the small file that makes a tool load the router. That file only points to it; never copy router content into it.
+The router is the root `AGENTS.md`; the topic docs live in `.agents/`. All of it is plain Markdown and works with any agent. The only tool-specific part is how a tool gets to the router, and that file only points to it; never copy router content into it.
 
 | Tool | Entry file | Content |
 |---|---|---|
-| Claude Code | `CLAUDE.md` (root) | `@.agents/AGENTS.md` (the `@` import is Claude Code syntax) |
-| Tools that read a root `AGENTS.md` | `AGENTS.md` (root) | one line: "Instructions live in `.agents/AGENTS.md`; read it first." |
-| Anything else | the file that tool loads | same one-line pointer; if it has no import syntax, plain text works |
+| Tools that read a root `AGENTS.md` (Codex, Cursor, Copilot, Aider, Zed, Windsurf...) | none: the router is the entry | nothing to add |
+| Claude Code | `CLAUDE.md` (root) | `@AGENTS.md` (the `@` import is Claude Code syntax) |
+| Anything else | the file that tool loads | one-line pointer: "Instructions live in `AGENTS.md`; read it first."; plain text works without import syntax |
 
-Conventions differ per tool and change over time: confirm the file name and import syntax in the tool's own docs before relying on this table. Add a row when you support a new tool.
+Conventions differ per tool and change over time (newer Claude Code versions may also read `AGENTS.md` when there is no `CLAUDE.md`, but not everywhere): confirm the file name and import syntax in the tool's own docs before relying on this table. Add a row when you support a new tool.
 
 The skill itself (`SKILL.md` and its folder) follows the Claude Code skill layout. For another tool, copy the contents to wherever that tool reads instructions. Mentions of other skills (`grilling`, `writing-for-agents`) are optional: without them the agent does the same step directly.

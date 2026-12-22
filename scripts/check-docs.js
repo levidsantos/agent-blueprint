@@ -25,11 +25,13 @@ const walk = (d) =>
     return e.isDirectory() ? walk(p) : p.endsWith(".md") ? [p] : [];
   });
 
-if (!fs.existsSync(path.join(dir, "AGENTS.md"))) {
-  console.error("ERROR AGENTS.md not found in " + dir);
+// Router: <agents-dir>/AGENTS.md, or the project root's AGENTS.md (the parent of <agents-dir>).
+const router = [path.join(dir, "AGENTS.md"), path.join(dir, "..", "AGENTS.md")].map((p) => path.resolve(p)).find(fs.existsSync);
+if (!router) {
+  console.error("ERROR AGENTS.md not found in " + dir + " or its parent");
   process.exit(1);
 }
-const files = walk(dir);
+const files = [...new Set([router, ...walk(dir)])];
 const rel = (f) => path.relative(dir, f).replace(/\\/g, "/");
 const errors = [];
 const links = new Map(); // file -> resolved existing targets
@@ -38,7 +40,7 @@ const related = new Map(); // file -> targets of its "Related:" line
 for (const f of files) {
   const text = fs.readFileSync(f, "utf8");
   const lines = text.split(/\r?\n/);
-  const isRoot = rel(f) === "AGENTS.md";
+  const isRoot = f === router;
   const max = isRoot ? agentsMax : docMax;
   if (lines.length > max) errors.push(`${rel(f)}: ${lines.length} lines (max ${max})`);
 
@@ -67,7 +69,7 @@ for (const f of files) {
   related.set(f, rl);
 }
 
-const seen = new Set([path.join(dir, "AGENTS.md")]);
+const seen = new Set([router]);
 const queue = [...seen];
 while (queue.length) {
   for (const t of links.get(queue.pop()) || []) if (!seen.has(t)) { seen.add(t); queue.push(t); }

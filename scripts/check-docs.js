@@ -2,7 +2,8 @@
 // Lint for an agent-docs tree. Usage:
 //   node check-docs.js <agents-dir> [--agents-max 100] [--doc-max 150]
 //        [--header "^(read when|ler quando)\s*:"] [--skip "^\d{4}-|/research/"] [--terms a,b]
-// Exit 1 on errors (size, header, broken links, unreachable). --terms is informational.
+// Exit 1 on errors (size, header, broken links, unreachable). Warnings (one-way "Related:" links)
+// and --terms are informational.
 const fs = require("fs");
 const path = require("path");
 
@@ -32,6 +33,7 @@ const files = walk(dir);
 const rel = (f) => path.relative(dir, f).replace(/\\/g, "/");
 const errors = [];
 const links = new Map(); // file -> resolved existing targets
+const related = new Map(); // file -> targets of its "Related:" line
 
 for (const f of files) {
   const text = fs.readFileSync(f, "utf8");
@@ -55,6 +57,14 @@ for (const f of files) {
     else errors.push(`${rel(f)}: broken link ${l}`);
   }
   links.set(f, ok);
+
+  const rl = new Set();
+  for (const line of lines.filter((x) => /^related\s*:/i.test(x.trim())))
+    for (const m of line.matchAll(/`([^`\s]+\.md)`|\]\(([^)\s#]+\.md)\)/g)) {
+      const t = [path.resolve(path.dirname(f), m[1] || m[2]), path.resolve(dir, m[1] || m[2])].find(fs.existsSync);
+      if (t) rl.add(t);
+    }
+  related.set(f, rl);
 }
 
 const seen = new Set([path.join(dir, "AGENTS.md")]);
@@ -64,12 +74,19 @@ while (queue.length) {
 }
 for (const f of files) if (!seen.has(f) && !skip.test(f)) errors.push(`${rel(f)}: unreachable from AGENTS.md`);
 
+// A -> B in "Related:" without B -> A is often a forgotten link; warning only (one-way links can be legitimate).
+const warns = [];
+for (const [a, ts] of related)
+  for (const b of ts) if (b !== a && !related.get(b)?.has(a)) warns.push(`${rel(a)} -> ${rel(b)}: no Related link back`);
+
 errors.forEach((e) => console.log("ERROR " + e));
+warns.forEach((w) => console.log("WARN " + w));
 for (const t of terms) {
   const hits = files
     .map((f) => [rel(f), (fs.readFileSync(f, "utf8").match(new RegExp(t, "gi")) || []).length])
     .filter(([, n]) => n);
   console.log(`TERM "${t}": ` + (hits.map(([f, n]) => `${f}(${n})`).join(", ") || "no matches"));
 }
-console.log(errors.length ? `${errors.length} error(s)` : `OK (${files.length} docs)`);
+const w = warns.length ? `, ${warns.length} warning(s)` : "";
+console.log(errors.length ? `${errors.length} error(s)${w}` : `OK (${files.length} docs${w})`);
 process.exit(errors.length ? 1 : 0);

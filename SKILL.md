@@ -49,7 +49,7 @@ If a large legacy doc exists, split it by topic, move the original out of `.agen
 
 ### Documentation Validation (after any create or change; the whole of audit)
 
-Run `node <skill-dir>/scripts/check-docs.js .agents [--terms <terms>]` (terms = revised decisions, e.g. old and new names, to find duplicates). Fix errors, check the router table still matches the files, report what remains. Without Node, check by hand: sizes, `Read when:` header, links resolve, every doc reachable from `AGENTS.md`.
+Run `node <skill-dir>/scripts/check-docs.js .agents [--terms <terms>]` (terms = revised decisions, e.g. old and new names, to find duplicates). Fix errors, check the router table still matches the files, report what remains. In audit, also re-derive how modules interact from the code (the docs are what is being checked) and compare with the `Related:` lines; report missing or stale links. The lint only warns about one-way `Related:` links (A lists B, B does not list A); an absent `Related:` with no link at all it cannot see. Without Node, check by hand: sizes, `Read when:` header, links resolve, every doc reachable from `AGENTS.md`.
 
 End every init/extend with a hand-over: what was created, what is marked to confirm, what needs the user's decision.
 

@@ -1,4 +1,4 @@
-# agent-blueprint
+# AgentBlueprint
 
 A skill that prepares and organizes a project's context for AI agents. Instead of one huge instructions file, it builds a short routing `AGENTS.md` plus small topic docs under `.agents/`, so an agent reads only what the task needs. A lint keeps the tree healthy.
 
